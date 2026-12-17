@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Multi-stage build: deps -> test -> runtime. The runtime image runs as the non-root "node" user.
 
-FROM node:22-alpine AS base
+FROM node:25-alpine AS base
 WORKDIR /app
 RUN apk upgrade --no-cache
 
