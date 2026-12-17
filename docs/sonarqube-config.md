@@ -3,7 +3,9 @@
 Server: SonarQube Community Build in Docker (`docker compose up -d`), http://localhost:9000.
 Project key: `toolmate`. New-code definition: **Previous version** (`sonar.projectVersion`, bumped at each release tag).
 
-## Quality profile "ToolMate JS" (copy of Sonar way, JavaScript)
+## Quality profile "ToolMate JS" (JavaScript)
+
+Created as a copy of the built-in "Sonar way core" profile, then the 225 remaining Sonar way rules were bulk-activated so it covers the full Sonar way set (427 active rules), and the changes below were made.
 
 | Change | Rule | Setting | Why (objective / risk) |
 | --- | --- | --- | --- |
