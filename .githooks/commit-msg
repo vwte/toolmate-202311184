@@ -1,0 +1,4 @@
+#!/bin/sh
+# Local shift-left check for Conventional Commits. Enable once with:
+#   git config core.hooksPath .githooks
+sh "$(git rev-parse --show-toplevel)/scripts/check-commit-msg.sh" "$(head -n1 "$1")"

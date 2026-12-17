@@ -1,0 +1,122 @@
+# CI quality pipeline (SQA plan v1.1, section 10.1)
+# build -> lint -> unit tests + coverage -> SonarQube analysis -> quality gate -> Docker build + image scan
+# Every job below is a required status check on the protected main branch.
+name: quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install (exact lockfile)
+        run: npm ci
+      - name: Lint (ESLint, complexity <= 10)
+        run: npm run lint
+      - name: Unit and API tests with coverage (fails below 80% lines)
+        run: npm run test:ci
+      - name: Keep coverage report for SonarQube
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/lcov.info
+          retention-days: 7
+
+  sonarqube-quality-gate:
+    name: sonarqube-quality-gate
+    needs: build-and-test
+    # Set-up A: SonarQube Community Build runs in Docker on the student's machine,
+    # so this job runs on a self-hosted runner registered on that machine.
+    runs-on: [self-hosted]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history for SonarQube blame and new-code detection
+      - uses: actions/download-artifact@v4
+        with:
+          name: coverage
+          path: coverage
+      - name: SonarQube analysis and quality gate (fails the job when the gate fails)
+        # The scanner runs in Docker, so the job works the same on a Windows, macOS or Linux runner.
+        # host.docker.internal reaches the SonarQube container published on the runner host's port 9000.
+        shell: powershell
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if (-not $env:SONAR_TOKEN) { Write-Error "SONAR_TOKEN secret is missing"; exit 1 }
+          docker run --rm `
+            -e SONAR_HOST_URL=http://host.docker.internal:9000 `
+            -e SONAR_TOKEN=$env:SONAR_TOKEN `
+            -v "${env:GITHUB_WORKSPACE}:/usr/src" `
+            sonarsource/sonar-scanner-cli:12.5 `
+            "-Dsonar.qualitygate.wait=true" "-Dsonar.qualitygate.timeout=300"
+          exit $LASTEXITCODE
+
+  docker-build-and-scan:
+    name: docker-build-and-scan
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the test stage inside Docker
+        run: docker build --target test -t toolmate-api:test .
+      - name: Build the runtime image
+        run: docker build --target runtime -t toolmate-api:${{ github.sha }} .
+      - name: Trivy report (CRITICAL and HIGH, for the record)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: toolmate-api:${{ github.sha }}
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: '0'
+      - name: Trivy gate (fails on fixable CRITICAL vulnerabilities)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: toolmate-api:${{ github.sha }}
+          format: table
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+  dependency-review:
+    name: dependency-review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+
+  commit-convention:
+    name: commit-convention
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Every commit in the PR follows Conventional Commits
+        run: |
+          status=0
+          for sha in $(git rev-list --no-merges origin/${{ github.base_ref }}..${{ github.event.pull_request.head.sha }}); do
+            sh scripts/check-commit-msg.sh "$(git log -1 --format=%s "$sha")" || status=1
+          done
+          exit $status
