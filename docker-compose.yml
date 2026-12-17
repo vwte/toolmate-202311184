@@ -1,0 +1,81 @@
+# ToolMate local environment (Set-up A)
+#   app:     api + mongo
+#   quality: sonarqube (Community Build) + sonar-db (PostgreSQL), persistent volumes
+# Start everything:  docker compose up -d
+# Needs a .env file (copy .env.example) and about 4 GB of free memory for SonarQube.
+
+name: toolmate
+
+services:
+  api:
+    build:
+      context: .
+      target: runtime
+    image: toolmate-api:local
+    ports:
+      - "3000:3000"
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      MONGO_DB: toolmate
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+    networks: [app-net]
+
+  mongo:
+    image: mongo:7.0
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks: [app-net]
+
+  sonarqube:
+    image: sonarqube:community
+    ports:
+      - "9000:9000"
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://sonar-db:5432/sonar
+      SONAR_JDBC_USERNAME: ${SONAR_DB_USER:?copy .env.example to .env}
+      SONAR_JDBC_PASSWORD: ${SONAR_DB_PASSWORD:?copy .env.example to .env}
+    volumes:
+      - sonarqube-data:/opt/sonarqube/data
+      - sonarqube-extensions:/opt/sonarqube/extensions
+      - sonarqube-logs:/opt/sonarqube/logs
+    depends_on:
+      sonar-db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks: [quality-net]
+
+  sonar-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: sonar
+      POSTGRES_USER: ${SONAR_DB_USER:?copy .env.example to .env}
+      POSTGRES_PASSWORD: ${SONAR_DB_PASSWORD:?copy .env.example to .env}
+    volumes:
+      - sonar-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d sonar"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks: [quality-net]
+
+volumes:
+  mongo-data:
+  sonarqube-data:
+  sonarqube-extensions:
+  sonarqube-logs:
+  sonar-db-data:
+
+networks:
+  app-net:
+  quality-net:
