@@ -1,19 +1,19 @@
 # Traceability matrix - actual settings (Phase 2)
 
 Objective / risk -> metric -> tool setting that enforces it -> test -> evidence.
-Replace each `<link>` with the URL of the run, PR or screenshot in this repository.
+Evidence links point to pipeline runs, pull requests, issues and screenshots in `docs/evidence/`.
 
 | Objective / risk | Metric and target | Tool setting (actual) | Test | Evidence |
 | --- | --- | --- | --- | --- |
-| QO-01 / QR-01 Booking 1-7 days, no double booking (F4) | 100% of BVA and conflict tests pass; 0 double bookings | `build-and-test` job, required check; Jest fails the job on any failing test | TC-01 to TC-05, concurrent-request test | <link to green run> |
-| QO-02 / QR-02 House number never in public search (F3) | 0 exposed PII fields | `build-and-test` (TC-06); gate: Security rating A, Hotspots reviewed 100% | TC-06 | <link> |
-| QO-03 / QR-05 Lock handover on 3rd wrong PIN (F5) | Lock on attempt 3 (HTTP 423) | `build-and-test` required check | TC-07 | <link> |
-| QO-04 Search P95 <= 500 ms (F3) | P95 latency <= 500 ms, 200 listings | `build-and-test` required check | TC-09 | <link> |
-| QR-03 Unverified residents blocked (F1) | 0 unverified listings/bookings | `requireVerified` middleware; `build-and-test` | TC-08 | <link> |
-| QO-06 Valid listings only (F2) | 100% of invalid listings rejected (400) | `build-and-test` | TC-10 | <link> |
-| QO-07 Return inspection recorded (F6) | 100% of returns have condition + rating | `build-and-test` | TC-11 | <link> |
-| QO-05 / QR-04 Maintainable, tested code | Coverage >= 80% new code; duplication <= 3%; maintainability A; complexity <= 10 | Gate "ToolMate Gate"; profile "ToolMate JS" (S1541 = 10); ESLint `complexity: 10`; Jest `coverageThreshold` 80% | SonarQube analysis | <link to gate-blocked PR> and <link to fixed PR> |
-| QR-06 Vulnerable dependencies | 0 new high/critical dependencies | `dependency-review` (fail-on-severity: high); Dependabot weekly | - | <link> |
-| QR-07 Vulnerable container image | 0 fixable critical CVEs | `docker-build-and-scan`: Trivy gate CRITICAL, ignore-unfixed | - | <link to Trivy output> |
-| QR-08 Unreviewed change reaches main | 0 direct pushes; 1 approval per PR | Branch protection: PR + 1 approval + code-owner review + required checks, no bypass | - | <screenshot of rules> |
-| QR-09 Secret committed to the repo | 0 secrets in git | SONAR_TOKEN as GitHub secret; `.env` git-ignored; GitHub secret scanning + push protection | - | <screenshot> |
+| QO-01 / QR-01 Booking 1-7 days, no double booking (F4) | 100% of BVA and conflict tests pass; 0 double bookings | `build-and-test` job, required check; Jest fails the job on any failing test | TC-01 to TC-05, concurrent-request test | [run 50080780155](https://github.com/vwte/toolmate-202311184/actions/runs/50080780155) on main (TC-01 to TC-05 pass) |
+| QO-02 / QR-02 House number never in public search (F3) | 0 exposed PII fields | `build-and-test` (TC-06); gate: Security rating A, Hotspots reviewed 100% | TC-06 | [run 50080780155](https://github.com/vwte/toolmate-202311184/actions/runs/50080780155) |
+| QO-03 / QR-05 Lock handover on 3rd wrong PIN (F5) | Lock on attempt 3 (HTTP 423) | `build-and-test` required check | TC-07 | [run 50080780155](https://github.com/vwte/toolmate-202311184/actions/runs/50080780155) |
+| QO-04 Search P95 <= 500 ms (F3) | P95 latency <= 500 ms, 200 listings | `build-and-test` required check | TC-09 | [run 50080780155](https://github.com/vwte/toolmate-202311184/actions/runs/50080780155) |
+| QR-03 Unverified residents blocked (F1) | 0 unverified listings/bookings | `requireVerified` middleware; `build-and-test` | TC-08 | [run 50080780155](https://github.com/vwte/toolmate-202311184/actions/runs/50080780155) |
+| QO-06 Valid listings only (F2) | 100% of invalid listings rejected (400) | `build-and-test` | TC-10 | [run 50080780155](https://github.com/vwte/toolmate-202311184/actions/runs/50080780155) |
+| QO-07 Return inspection recorded (F6) | 100% of returns have condition + rating | `build-and-test` | TC-11 | [run 50080780155](https://github.com/vwte/toolmate-202311184/actions/runs/50080780155) |
+| QO-05 / QR-04 Maintainable, tested code | Coverage >= 80% new code; duplication <= 3%; maintainability A; complexity <= 10 | Gate "ToolMate Gate"; profile "ToolMate JS" (S1541 = 10); ESLint `complexity: 10`; Jest `coverageThreshold` 80% | SonarQube analysis | [PR #23](https://github.com/vwte/toolmate-202311184/pull/23): gate failed [run 50082711094](https://github.com/vwte/toolmate-202311184/actions/runs/50082711094) ([screenshot](evidence/08-gate-failed-pr23.jpg)), passed after tests [run 50084282430](https://github.com/vwte/toolmate-202311184/actions/runs/50084282430) ([screenshot](evidence/09-gate-passed-after-tests-pr23.jpg)); SonarQube first analysis: coverage 99.5 %, duplication 0.0 %, maintainability A, security A; reliability C tracked as [defect #24](https://github.com/vwte/toolmate-202311184/issues/24) |
+| QR-06 Vulnerable dependencies | 0 new high/critical dependencies | `dependency-review` (fail-on-severity: high); Dependabot weekly | - | [run 50042996957](https://github.com/vwte/toolmate-202311184/actions/runs/50042996957): dependency review blocked [PR #11](https://github.com/vwte/toolmate-202311184/pull/11) on GHSA-5xq9-5g24-4g6f (sonarqube-scan-action v5); fixed by upgrading to v6. Dependabot opened PRs #12-#21 |
+| QR-07 Vulnerable container image | 0 fixable critical CVEs | `docker-build-and-scan`: Trivy gate CRITICAL, ignore-unfixed | - | docker-build-and-scan job in [run 50080780155](https://github.com/vwte/toolmate-202311184/actions/runs/50080780155) |
+| QR-08 Unreviewed change reaches main | 0 direct pushes; 1 approval per PR | Branch protection: PR + 1 approval + code-owner review + required checks, no bypass | - | [screenshot](evidence/01-branch-protection.jpg) |
+| QR-09 Secret committed to the repo | 0 secrets in git | SONAR_TOKEN as GitHub secret; `.env` git-ignored; GitHub secret scanning + push protection | - | Secret scanning with push protection on (Settings > Advanced Security); `.env` in `.gitignore` |
