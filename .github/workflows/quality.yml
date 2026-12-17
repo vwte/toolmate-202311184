@@ -54,14 +54,20 @@ jobs:
           name: coverage
           path: coverage
       - name: SonarQube analysis and quality gate (fails the job when the gate fails)
-        uses: SonarSource/sonarqube-scan-action@v6
+        # The scanner runs in Docker, so the job works the same on a Windows, macOS or Linux runner.
+        # host.docker.internal reaches the SonarQube container published on the runner host's port 9000.
+        shell: powershell
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-        with:
-          args: >
-            -Dsonar.qualitygate.wait=true
-            -Dsonar.qualitygate.timeout=300
+        run: |
+          if (-not $env:SONAR_TOKEN) { Write-Error "SONAR_TOKEN secret is missing"; exit 1 }
+          docker run --rm `
+            -e SONAR_HOST_URL=http://host.docker.internal:9000 `
+            -e SONAR_TOKEN=$env:SONAR_TOKEN `
+            -v "${env:GITHUB_WORKSPACE}:/usr/src" `
+            sonarsource/sonar-scanner-cli:12.5 `
+            "-Dsonar.qualitygate.wait=true" "-Dsonar.qualitygate.timeout=300"
+          exit $LASTEXITCODE
 
   docker-build-and-scan:
     name: docker-build-and-scan
