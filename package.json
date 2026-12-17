@@ -1,0 +1,28 @@
+{
+  "name": "toolmate",
+  "version": "1.1.0",
+  "description": "ToolMate - neighbourhood tool share platform (603490 SQA project, Group 4)",
+  "main": "src/server.js",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "lint": "eslint .",
+    "test": "jest",
+    "test:ci": "jest --ci --coverage"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.22.3",
+    "mongodb": "^7.10.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^15.15.0",
+    "jest": "^30.5.2",
+    "supertest": "^7.3.2"
+  }
+}
