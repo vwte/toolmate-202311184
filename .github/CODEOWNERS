@@ -1,29 +1,30 @@
 # CODEOWNERS = change control board (SQA plan v1.1, section 6.5, IEEE 828).
-# Replace the three placeholders with real GitHub usernames before enabling
-# "Require review from Code Owners". Every line names at least two people,
-# so an author can never be the only owner of what they change.
+# Personal repository of Abdullah Ismail (@vwte). Every line names @vwte and
+# @Maleklmas (Malik, Abdullah's reviewer in the rotation), so a pull request by
+# @vwte always needs an approval from someone other than its author.
+# Wesam Al Naimat is added when his GitHub username is confirmed.
 #
 # Abdullah Ismail - SQA, Audit & SCM Lead - F3, F4
 # Malik Sari      - Test & Defect Lead      - F1, F5
 # Wesam Al Naimat - Toolchain & CI Lead     - F2, F6
 
-*                               @vwte @MALIK_GITHUB @WESAM_GITHUB
+*                               @vwte @Maleklmas
 
 # Features: owner first, then the owner's reviewer from the rotation
-/src/features/search.js         @vwte @MALIK_GITHUB
-/src/features/booking.js        @vwte @MALIK_GITHUB
-/src/features/verification.js   @MALIK_GITHUB @WESAM_GITHUB
-/src/middleware/                @MALIK_GITHUB @WESAM_GITHUB
-/src/features/handover.js       @MALIK_GITHUB @WESAM_GITHUB
-/src/features/listing.js        @WESAM_GITHUB @vwte
-/src/features/return.js         @WESAM_GITHUB @vwte
+/src/features/search.js         @vwte @Maleklmas
+/src/features/booking.js        @vwte @Maleklmas
+/src/features/verification.js   @Maleklmas @vwte
+/src/middleware/                @Maleklmas @vwte
+/src/features/handover.js       @Maleklmas @vwte
+/src/features/listing.js        @vwte @Maleklmas
+/src/features/return.js         @vwte @Maleklmas
 
 # Toolchain and quality configuration: CI lead + SCM lead
-/.github/                       @WESAM_GITHUB @vwte @MALIK_GITHUB
-/Dockerfile                     @WESAM_GITHUB @vwte @MALIK_GITHUB
-/docker-compose.yml             @WESAM_GITHUB @vwte @MALIK_GITHUB
-/sonar-project.properties       @WESAM_GITHUB @vwte @MALIK_GITHUB
+/.github/                       @vwte @Maleklmas
+/Dockerfile                     @vwte @Maleklmas
+/docker-compose.yml             @vwte @Maleklmas
+/sonar-project.properties       @vwte @Maleklmas
 
 # Tests and SQA documents: Test lead + SCM lead
-/tests/                         @MALIK_GITHUB @vwte @WESAM_GITHUB
-/docs/                          @vwte @MALIK_GITHUB @WESAM_GITHUB
+/tests/                         @Maleklmas @vwte
+/docs/                          @vwte @Maleklmas
