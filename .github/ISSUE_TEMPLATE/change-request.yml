@@ -1,0 +1,39 @@
+name: Change request
+description: Request a change to code, configuration or the SQA plan (SQA plan v1.1, Appendix B)
+title: "[CR] "
+labels: ["type:change-request", "status:new"]
+body:
+  - type: textarea
+    id: change
+    attributes:
+      label: Requested change
+    validations: { required: true }
+  - type: input
+    id: reason
+    attributes:
+      label: Reason / linked objective, risk or feedback
+      placeholder: "Phase 1 feedback item 3; QR-02; Dependabot alert ..."
+    validations: { required: true }
+  - type: checkboxes
+    id: items
+    attributes:
+      label: Configuration items affected
+      options:
+        - label: Source code (src/)
+        - label: Tests (tests/)
+        - label: CI workflow (.github/workflows)
+        - label: Docker (Dockerfile, docker-compose.yml)
+        - label: SonarQube profile / gate / sonar-project.properties
+        - label: Repository settings (branch protection, CODEOWNERS, templates)
+        - label: SQA plan / documents (docs/)
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact assessment
+      description: "Effort, risk, objectives or tests affected, rollback plan"
+    validations: { required: true }
+  - type: dropdown
+    id: decision
+    attributes:
+      label: CCB decision (filled by the SCM lead / code owner)
+      options: [Pending, Approved, Rejected, Deferred]

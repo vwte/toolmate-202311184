@@ -1,0 +1,53 @@
+name: Defect report
+description: Report a defect (SQA plan v1.1, Appendix A)
+title: "[DEF] "
+labels: ["type:defect", "status:new"]
+body:
+  - type: dropdown
+    id: feature
+    attributes:
+      label: Feature
+      options: [F1 Verification, F2 Listing, F3 Search, F4 Booking, F5 Handover, F6 Return, Toolchain / CI, Other]
+    validations: { required: true }
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity (impact)
+      description: "S1 Critical: security leak, double booking, data loss. S2 Major: a feature rule fails. S3 Minor: workaround exists. S4 Trivial: cosmetic or code smell."
+      options: [S1 Critical, S2 Major, S3 Minor, S4 Trivial]
+    validations: { required: true }
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority (urgency, set at triage)
+      description: "P1 fix now (blocks release), P2 fix this iteration, P3 next iteration / backlog."
+      options: [P1, P2, P3, Not triaged yet]
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: "Test case ID, SonarQube issue link, review comment or user report"
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. POST /api/bookings ...\n2. ..."
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual result
+      placeholder: "Expected: HTTP 409\nActual: HTTP 201"
+    validations: { required: true }
+  - type: input
+    id: environment
+    attributes:
+      label: Environment / version
+      placeholder: "v1.1.0, docker compose, commit abc123"
+  - type: input
+    id: regression
+    attributes:
+      label: Regression test that will prove the fix
+      placeholder: "TC-05 or new test name"
