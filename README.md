@@ -32,3 +32,4 @@ npm run test:ci             # Jest + Supertest with coverage (fails below 80% li
 Phase 2: each member adds their own toolchain (Dockerfile, Compose, CI pipeline, SonarQube settings,
 CODEOWNERS, templates) in a personal repository created from tag `v1.0.0` of this repository.
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
+
