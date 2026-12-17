@@ -33,7 +33,7 @@ jobs:
       - name: Unit and API tests with coverage (fails below 80% lines)
         run: npm run test:ci
       - name: Keep coverage report for SonarQube
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage
           path: coverage/lcov.info
